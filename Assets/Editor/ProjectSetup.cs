@@ -127,6 +127,7 @@ public static class ProjectSetup
         boot.fisioModelos = new[] { Fisio("Inmunitario"), null, Fisio("InsulinaCelula"), Fisio("Glucagon") };
         const string Desc = "Assets/Imagenes/Diseño/Recursos/Descubre/";
         boot.fisioIlustraciones = new[] { L(Desc + "Fisio_Inmunitario.png"), null, L(Desc + "Fisio_InsulinaCelula.png"), L(Desc + "Fisio_Glucagon.png") };
+        boot.nutriIlustraciones = new[] { L(Desc + "Nutri_Plato.png"), L(Desc + "Nutri_Carbohidratos.png"), L(Desc + "Nutri_Recomendados.png") };
         // Libro Clínico: modelos animados del cliente (tema 2, Síntomas, sigue con Gluco.fbx).
         GameObject Clin(string n)
         {
@@ -180,6 +181,15 @@ public static class ProjectSetup
         {
             boot.clinNarracion[i] = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/Narracion/clin_{n}.wav");
             if (boot.clinNarracion[i] == null) Debug.LogWarning($"[ProjectSetup] clin_{n}.wav no encontrado");
+        }
+
+        // Narraciones del texto del cliente del Nutricional (24 nov), en el orden de los 3 temas.
+        boot.nutriNarracion = new AudioClip[3];
+        string[] nutriN = { "plato", "carbohidratos", "recomendados" };
+        for (int i = 0; i < 3; i++)
+        {
+            boot.nutriNarracion[i] = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/Narracion/nutri_{nutriN[i]}.wav");
+            if (boot.nutriNarracion[i] == null) Debug.LogWarning($"[ProjectSetup] nutri_{nutriN[i]}.wav no encontrado");
         }
 
         // Narraciones nuevas del libro Fisiológico (texto del cliente, 18 nov), por tema original.

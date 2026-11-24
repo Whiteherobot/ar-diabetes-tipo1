@@ -210,10 +210,20 @@ namespace ARDiabetes
             fisio.TopicDescubre = null;
             fisio.Narration = fisioNarr;
 
-            // Nutricional: quedan los 3 primeros con nombre nuevo; el contenido nuevo lo manda el cliente después.
+            // Nutricional: quedan los 3 primeros con nombre nuevo, con el texto, las ilustraciones y los
+            // Image Targets del cliente (NUTRICIONAL.zip, 24 nov).
+            AudioClip NutriN(int i, AudioClip porDefecto) => nutriNarracion != null && i < nutriNarracion.Length && nutriNarracion[i] != null ? nutriNarracion[i] : porDefecto;
             var nutri = books[1];
             nutri.SoloTemas(0, 1, 2);
             nutri.TopicTitle = new[] { "¿Qué hay dentro de mi plato?", "¿Dónde encuentro carbohidratos?", "¿Qué alimentos son recomendados?" };
+            nutri.DescPre = new[]
+            {
+                "El arroz, el pollo, el brócoli y la zanahoria aportan cosas distintas a tu cuerpo. El arroz te da energía, el pollo aporta proteínas que te ayudan a crecer y las verduras te dan fibra y vitaminas.\n\nAl escanear la página, fíjate en cuál de estos alimentos se levanta primero.",
+                "Quizá ya sabías que el pan y el arroz tienen carbohidratos. ¿Sabías que también los encuentras en el banano y en la leche? Tu cuerpo puede usarlos como fuente de energía para jugar, moverte y aprender.\n\nEscanea la página y observa qué alimentos se elevan.",
+                "Puedes armar platos distintos con alimentos que ya conoces. Por ejemplo, combina arroz con pollo y brócoli, o prueba arroz con fréjoles y zanahoria.\n\nAl escanear, mira los alimentos que aparecen y piensa qué combinación te gustaría probar en casa."
+            };
+            nutri.TopicIlustracion = nutriIlustraciones;
+            nutri.Narration = new[] { NutriN(0, nutri.Narration[0]), NutriN(1, nutri.Narration[1]), NutriN(2, nutri.Narration[2]) };
 
             // Clínico: glucómetro, insulina y autocuidado (como las 3 misiones del quiz); sale «Síntomas».
             var clin = books[2];

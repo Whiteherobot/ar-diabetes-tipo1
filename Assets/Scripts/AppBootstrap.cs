@@ -62,11 +62,13 @@ namespace ARDiabetes
         public Texture2D[] nutriPaletas;  // paleta de color de cada uno (mismo orden)
         public GameObject[] fisioModelos; // libro Fisiológico: modelo animado por tema (null = páncreas)
         public Sprite[] fisioIlustraciones; // ilustración DESCUBRE por tema (null = la de siempre)
+        public Sprite[] nutriIlustraciones; // ilustración del detalle de los 3 temas del Nutricional (24 nov)
         public Texture2D[] markersFisioExtra; // Image Targets del cliente, sumados a los marcadores impresos
         public GameObject[] clinModelos;      // libro Clínico: modelo animado por tema (null = glucómetro)
         public Texture2D[] markersClinicoExtra, markersNutriExtra; // Image Targets del cliente de esos libros
         public AudioClip[] fisioNarracion;    // narraciones nuevas del libro Fisiológico (por tema original)
         public AudioClip[] clinNarracion;     // narraciones del cliente del libro Clínico (null = la de siempre)
+        public AudioClip[] nutriNarracion;    // narraciones del texto del cliente de los 3 temas del Nutricional
         public Material materialTransparente; // Standard Fade, para piezas semitransparentes de los modelos
         public TMP_FontAsset font;
 
