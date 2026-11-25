@@ -147,6 +147,7 @@ namespace ARDiabetes
             var rotacion = holder.localRotation;
             holder.localRotation = Quaternion.identity;
             holder.localScale = Vector3.one;
+            userScale = 1f;
 
             GameObject model = prefab != null ? Instantiate(prefab) : GameObject.CreatePrimitive(PrimitiveType.Capsule);
             modelo = model;
@@ -231,9 +232,12 @@ namespace ARDiabetes
 
         float userScale = 1f;
 
-        public void CambiarTamano(float paso)
+        public void CambiarTamano(float paso) => Escalar((userScale + paso) / userScale);
+
+        /// <summary>Zoom con los dedos: multiplica el tamaño actual, entre la mitad y 2,5 veces el inicial.</summary>
+        public void Escalar(float factor)
         {
-            float nuevo = Mathf.Clamp(userScale + paso, .7f, 1.4f);
+            float nuevo = Mathf.Clamp(userScale * factor, .5f, 2.5f);
             if (holder != null) holder.localScale *= nuevo / userScale;
             userScale = nuevo;
         }
