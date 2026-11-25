@@ -71,25 +71,62 @@ namespace ARDiabetes
             prt.anchorMin = prt.anchorMax = new Vector2(.5f, .5f);
             prt.sizeDelta = new Vector2(280f * S, 50f * S); prt.anchoredPosition = new Vector2(0, -21f * S);
 
-            // Controles. El texto de info vive anclado en 3D junto al modelo (ARController.ToggleInfo);
-            // si todavía no se escaneó ningún marcador, el botón cae a un toast con el mismo texto.
-            ArBoton(p, icInfo, null, UIKit.Fisio, 58f, () =>
-            {
-                if (arController != null && arController.HasSpawnedModel) arController.ToggleInfo();
-                else Toast(currentArInfoText);
-            }, -2);
-            ArBoton(p, icAudio, null, UIKit.Scan, 58f, () => PlayNarration(), -1);
-            ArBoton(p, icRotate, null, UIKit.Blue, 58f, () => { modelViewer?.GirarPaso(25f); arController?.GirarPaso(25f); }, 0);
-            ArBoton(p, null, "+", UIKit.Nutri, 58f, () => { modelViewer?.CambiarTamano(.1f); arController?.CambiarTamano(.1f); }, 1);
-            ArBoton(p, null, "−", UIKit.Prog, 58f, () => { modelViewer?.CambiarTamano(-.1f); arController?.CambiarTamano(-.1f); }, 2);
+            // Controles (pedido del cliente, 24 nov): solo el audio al costado y, abajo, cerrar y foto.
+            // El tamaño se cambia con los dedos (pellizco) y el giro arrastrando.
+            ArBoton(p, icAudio, null, UIKit.Scan, 58f, () => PlayNarration(), 0);
             ArBoton(p, icClose, null, UIKit.Hex("E85091"), 66f, onClose, -1, true);
             ArBoton(p, icCamera, null, UIKit.Blue, 66f, () => StartCoroutine(FlashAndSave()), 1, true);
+
+            var pinch = ArmarAvisoZoom(p, dragCatcher.gameObject);
+            dr.OnPinch = f => { pinch.Usado(); arController?.Escalar(f); modelViewer?.Escalar(f); };
 
             var toastTxt = UIKit.Text(p, "", 36, Color.white);
             UIKit.Frac(toastTxt, 0.05f, 0.135f, 0.95f, 0.185f);
 
             p.gameObject.AddComponent<ArRefs>().Set(raw, bg, hint, titleTxt, toastTxt);
             return p;
+        }
+
+        // Aviso de zoom: dos dedos que se abren y cierran en el centro, con una etiqueta debajo.
+        PinchHint ArmarAvisoZoom(RectTransform p, GameObject dueno)
+        {
+            const float S = 2.77f;
+            var raiz = UIKit.Node("AvisoZoom", p);
+            raiz.anchorMin = raiz.anchorMax = new Vector2(.5f, .45f);
+            raiz.sizeDelta = new Vector2(300f * S, 260f * S);
+            var grupo = raiz.gameObject.AddComponent<CanvasGroup>();
+            grupo.blocksRaycasts = false; grupo.interactable = false;
+
+            RectTransform Dedo(string nombre)
+            {
+                var halo = UIKit.Img(raiz, UIKit.Circle(), nombre); halo.raycastTarget = false;
+                halo.color = new Color(1, 1, 1, .35f);
+                var rt = halo.rectTransform;
+                rt.anchorMin = rt.anchorMax = new Vector2(.5f, .55f);
+                rt.sizeDelta = new Vector2(54f * S, 54f * S);
+                var yema = UIKit.Img(rt, UIKit.Circle(), "Yema"); yema.raycastTarget = false;
+                yema.color = Color.white;
+                UIKit.Stretch(yema.rectTransform, 10f * S);
+                return rt;
+            }
+            var a = Dedo("DedoA"); var b = Dedo("DedoB");
+
+            var pill = UIKit.Box(raiz, new Color(0, 0, 0, .54f), Mathf.RoundToInt(16f * S), "Etiqueta");
+            pill.raycastTarget = false;
+            var prt = pill.rectTransform;
+            prt.anchorMin = prt.anchorMax = new Vector2(.5f, 0f);
+            prt.pivot = new Vector2(.5f, 0f);
+            prt.sizeDelta = new Vector2(270f * S, 36f * S);
+            var txt = UIKit.Text(pill.transform, "Usa dos dedos para hacer zoom", 15f * S, Color.white, TextAlignmentOptions.Center, FontStyles.Normal);
+            txt.raycastTarget = false;
+            UIKit.Stretch(txt.rectTransform, 6f * S);
+
+            var hint = dueno.AddComponent<PinchHint>();
+            hint.DedoA = a; hint.DedoB = b; hint.Grupo = grupo;
+            hint.ModeloVisible = () => (arController != null && arController.HasSpawnedModel)
+                                       || (arRaw != null && arRaw.enabled && modelViewer != null);
+            raiz.gameObject.SetActive(false);
+            return hint;
         }
 
         // Botón circular con aro blanco. Lateral: fila bajo el 32 % de la pantalla;
@@ -140,7 +177,7 @@ namespace ARDiabetes
                 if (mainCam != null) mainCam.enabled = true;
                 if (globalBg != null) globalBg.gameObject.SetActive(true);
                 if (arHintText != null) arHintText.text = modelViewer != null
-                    ? "Gira y cambia el tamaño del modelo con los botones"
+                    ? "Arrastra para girar el modelo y usa dos dedos para el zoom"
                     : "AR no disponible en este dispositivo para el escaneo libre";
                 modelViewer?.SetActive(true);
             }
