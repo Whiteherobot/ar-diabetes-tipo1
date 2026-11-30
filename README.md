@@ -4,7 +4,7 @@ App de realidad aumentada para enseñar diabetes tipo 1 a niños/adolescentes (5
 El usuario escanea páginas de un libro físico (QR) y aparecen modelos 3D interactivos con
 narración, mini-juegos y seguimiento de progreso.
 
-> Producto: Endify. Este repo es solo la app (Unity); el proceso de trabajo, decisiones y
+> Producto: MichiCorp. Este repo es solo la app (Unity); el proceso de trabajo, decisiones y
 > capturas de pantalla completas del avance quedan documentadas aparte (ver sección
 > [Estado del proyecto](#estado-del-proyecto-2026-07-08)).
 
