@@ -297,6 +297,27 @@ namespace ARDiabetes
             // que vuelve a quedar visible/opaco) tapando el feed real de la cámara a mitad de sesión.
             bool onAr = panels != null && shown >= 0 && shown < panels.Length && arPanels.Contains(panels[shown]);
             if (canvas != null && Land != builtLandscape && !onAr) BuildAll();
+            ActualizarMusica(onAr);
+        }
+
+        // Pedido del cliente (9 dic): en la Experiencia AR la música se pausa (y retoma donde iba
+        // al salir), y mientras suena una voz (explicación, ayuda, quiz) baja casi a cero para que
+        // la narración se escuche clara.
+        const float VolMusica = 0.35f, VolMusicaConVoz = 0.06f;
+        void ActualizarMusica(bool onAr)
+        {
+            if (bgAudioSrc == null || bgAudioSrc.clip == null) return;
+            if (onAr || AppState.Muted)
+            {
+                if (bgAudioSrc.isPlaying) bgAudioSrc.Pause();
+                return;
+            }
+            if (!bgAudioSrc.isPlaying)
+            {
+                if (bgAudioSrc.time > 0f) bgAudioSrc.UnPause(); else bgAudioSrc.Play();
+            }
+            float meta = audioSrc != null && audioSrc.isPlaying ? VolMusicaConVoz : VolMusica;
+            bgAudioSrc.volume = Mathf.MoveTowards(bgAudioSrc.volume, meta, Time.unscaledDeltaTime * 1.5f);
         }
 
         void BuildAll()
