@@ -179,11 +179,7 @@ namespace ARDiabetes
             // no un bug de la app, y tras cerrarlo el timeout de abajo cae al visor 3D igual.
             gameObject.SetActive(true);
             if (arCam != null) arCam.enabled = true;
-            // El auto-giro es un solo ARController compartido por toda la app (no se recrea al
-            // cambiar de pantalla) — si se apagó con el botón "girar" en una vista anterior, sin
-            // esto quedaba apagado también en la siguiente, silenciosamente. Cada Experiencia AR
-            // nueva arranca girando por defecto, como un maniquí en vitrina.
-            autoSpin = true;
+            autoSpin = false; // pedido del cliente (9 dic): en AR el modelo queda quieto; se gira arrastrando
             StartCoroutine(Run());
         }
 
@@ -285,8 +281,8 @@ namespace ARDiabetes
                 ModelViewer.IniciarAnimacion(spawned);
                 // En el interactivo (autocuidado) el modelo no gira solo: hay que tocar cada actividad.
                 // Además se gira media vuelta: el calendario se lee desde el borde de abajo de la página.
-                autoSpin = !Autocuidado.Corresponde(spawned);
-                if (!autoSpin) userYaw = 180f;
+                autoSpin = false; // en AR no gira solo (pedido del cliente, 9 dic)
+                if (Autocuidado.Corresponde(spawned)) userYaw = 180f;
                 spawnedMarkerName = name;
                 if (entry.Title != null) OnMarkerTitle?.Invoke(entry.Title);
                 if (entry.Book >= 0 && entry.Topic >= 0) OnMarkerSeen?.Invoke(entry.Book, entry.Topic);

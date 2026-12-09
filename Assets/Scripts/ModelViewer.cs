@@ -174,8 +174,7 @@ namespace ARDiabetes
             }
             IniciarAnimacion(model);
             holder.localRotation = rotacion;
-            // Sin auto-giro en el interactivo: se toca cada actividad y girando costaría acertarle.
-            if (spinner != null) spinner.spinning = !Autocuidado.Corresponde(model);
+            if (spinner != null) spinner.spinning = false; // en AR el modelo no gira solo (pedido del cliente, 9 dic)
         }
 
         void Build(GameObject prefab, Color tint)
@@ -187,6 +186,7 @@ namespace ARDiabetes
             ColocarModelo(prefab, tint);
 
             spinner = holderGo.AddComponent<Spinner>();
+            spinner.spinning = false;
 
             var camGo = new GameObject("PreviewCam");
             camGo.transform.SetParent(transform, false);
