@@ -282,12 +282,14 @@ namespace ARDiabetes
             string anim = Environment.GetEnvironmentVariable("ARANIM");
             if (!string.IsNullOrEmpty(anim)) { StartCoroutine(AutoAnim(anim, dir, escala)); yield break; }
             currentBook = 0; currentTopic = 1;
+            string solo = Environment.GetEnvironmentVariable("ARCAP_SOLO"); // p. ej. Quiz_Clinico: solo esa pantalla
             yield return new WaitForSeconds(1f);
             // La app está dividida en escenas: los paneles de otra escena son stubs que la cargan.
             // Se capturan los de esta escena y luego se salta a la siguiente escena pendiente.
             for (int i = 0; i < panels.Length; i++)
             {
                 if (panels[i] == null || stubs.ContainsKey(panels[i]) || capturados.Contains(i)) continue;
+                if (!string.IsNullOrEmpty(solo) && !panels[i].name.Contains(solo)) { capturados.Add(i); continue; }
                 ShowOnly(panels[i], false);
                 yield return new WaitForSeconds(0.8f); // dejar asentar animaciones de entrada
                 yield return new WaitForEndOfFrame();
