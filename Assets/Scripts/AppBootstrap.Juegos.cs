@@ -178,6 +178,7 @@ namespace ARDiabetes
             refs.Question = UIKit.Text(tarjeta.transform, "", 21f * S, UIKit.Navy, TextAlignmentOptions.Left);
             UIKit.TamanoFijo(refs.Question, 21f * S);
             UIKit.Interlinea(refs.Question, 1.42f);
+            refs.QImagen = UIKit.Img(tarjeta.transform, null, "QImagen"); refs.QImagen.preserveAspect = true; refs.QImagen.raycastTarget = false;
             var qAudio = BotonVoz(tarjeta.transform, 48f, 15f, UIKit.Blue, () => ReproducirVoz(refs, b.Quiz[quizQ].Q));
             qAudio.GetComponent<Image>().color = UIKit.Hex("EAF5FF");
             var qart = R(qAudio);
@@ -214,6 +215,7 @@ namespace ARDiabetes
                 o.Sombra = UIKit.AddShadow(o.Borde, Mathf.RoundToInt(18f * S), .09f, -3, 3).rectTransform;
                 o.Interior = UIKit.Box(o.Btn.transform, Color.white, Mathf.RoundToInt(16f * S), "Interior");
                 UIKit.Stretch(o.Interior.rectTransform, 2f * S);
+                o.Imagen = UIKit.Img(o.Btn.transform, null, "Imagen"); o.Imagen.preserveAspect = true; o.Imagen.raycastTarget = false;
                 o.Texto = UIKit.Text(o.Btn.transform, "", 17f * S, UIKit.Navy, TextAlignmentOptions.Left);
                 o.Texto.fontWeight = FontWeight.SemiBold;
                 UIKit.TamanoFijo(o.Texto, 17f * S);
@@ -333,16 +335,21 @@ namespace ARDiabetes
         }
 
         static string TextoCoach(GameItem q) =>
+            !string.IsNullOrEmpty(q.Coach) ? q.Coach :
             q.EsRelacion ? "¡Busca la pareja que sí corresponde!" :
             q.EsFrase ? "¡Elige la palabra que completa la idea!" : "¡Tú puedes, lee con calma!";
 
         static string TextoTipo(GameItem q) =>
+            q.Tipo == TipoJuego.Arrastrar ? "Arrastra las imágenes" :
+            q.Tipo == TipoJuego.Parejas ? "Encuentra las parejas" :
+            q.Tipo == TipoJuego.Ordenar ? "Ordena la secuencia" :
             q.EsRelacion ? "Relaciona los elementos" : q.EsFrase ? "Completa la frase" : "Selecciona la respuesta";
 
         string TextoFeedback(QuizRefs r)
         {
             var q = books[quizBook].Quiz[quizQ];
-            if (r.Elegida >= 0 && r.Orden[r.Elegida] == q.Correct) return "¡Excelente trabajo! Encontraste la respuesta correcta.";
+            if (Acerto(r, q)) return "¡Excelente trabajo! Encontraste la respuesta correcta.";
+            if (!string.IsNullOrEmpty(q.Solucion)) return "¡Buen intento! Vamos a aprender juntos. " + q.Solucion;
             return "¡Buen intento! Vamos a aprender juntos. La respuesta correcta es " + q.Options[q.Correct] + ".";
         }
 
@@ -382,12 +389,14 @@ namespace ARDiabetes
             var book = books[quizBook];
             var q = book.Quiz[quizQ];
             r.Elegida = -1;
+            ConstruirActividad(r, q);
             // Se mezclan las opciones para que la correcta no quede siempre primero. Hay preguntas
             // de 4 opciones y de 3 (las del Libro Clínico): los botones que sobran se ocultan.
-            int n = Mathf.Min(q.Options.Length, 4);
+            int n = q.Tipo == TipoJuego.Opciones ? Mathf.Min(q.Options.Length, 4) : 0;
             r.Orden = new int[n];
             for (int i = 0; i < n; i++) r.Orden[i] = i;
-            for (int i = n - 1; i > 0; i--)
+            // Las de imágenes van en el orden del diseño: sus etiquetas llevan la letra (A-D).
+            for (int i = q.EsImagen ? 0 : n - 1; i > 0; i--)
             {
                 int j = Random.Range(0, i + 1);
                 int t = r.Orden[i]; r.Orden[i] = r.Orden[j]; r.Orden[j] = t;
@@ -409,14 +418,7 @@ namespace ARDiabetes
             if (r.Elegida >= 0) return;
             r.Elegida = fila;
             var q = books[quizBook].Quiz[quizQ];
-            bool bien = r.Orden[fila] == q.Correct;
-            if (bien)
-            {
-                quizScore++;
-                var msgs = AppState.MarkQuizCorrect(quizBook, quizQ);
-                // La primera línea (+5 estrellas) ya la cuenta la tarjeta; solo se avisa lo extra.
-                if (msgs.Count > 1) ShowReward(string.Join("\n", msgs.GetRange(1, msgs.Count - 1)));
-            }
+            RegistrarRespuesta(r, r.Orden[fila] == q.Correct);
             for (int i = 0; i < 4; i++) r.Opciones[i].Btn.interactable = false;
             AcomodarQuiz(r);
             StartCoroutine(BajarAlFinal(r));
@@ -453,12 +455,23 @@ namespace ARDiabetes
             float preguntaW = cardW - 90f * S;
             r.Question.text = TextoPregunta(r, q);
             float altoQ = UIKit.Alto(r.Question, r.Question.text, preguntaW);
-            float altoT = Mathf.Max(195f * S, 32f * S + 18f * S + 10f * S + altoQ + 28f * S);
-            float yBloque = (altoT - (18f * S + 10f * S + altoQ)) / 2f;
+            var qImg = q.ImagenPregunta;
+            float altoImg = qImg != null ? 125f * S : 0f, sepImg = qImg != null ? 12f * S : 0f;
+            float altoBloque = 18f * S + 10f * S + altoQ + sepImg + altoImg;
+            float altoT = Mathf.Max(195f * S, 32f * S + altoBloque + 28f * S);
+            float yBloque = (altoT - altoBloque) / 2f;
             UIKit.Top(r.Tarjeta, 0, y, cardW, altoT);
             UIKit.AjustarSombra(r.TarjetaSombra, r.Tarjeta, -6);
             UIKit.TopLeft(r.Tipo.rectTransform, 25f * S, yBloque, preguntaW, 18f * S);
             UIKit.TopLeft(r.Question.rectTransform, 25f * S, yBloque + 28f * S, preguntaW, altoQ + 4f);
+            r.QImagen.gameObject.SetActive(qImg != null);
+            if (qImg != null)
+            {
+                r.QImagen.sprite = qImg;
+                // Ancho según la proporción y centrada: con preserveAspect y pivote arriba-izquierda quedaría pegada a la izquierda.
+                float anchoImg = Mathf.Min(cardW - 50f * S, altoImg * qImg.rect.width / qImg.rect.height);
+                UIKit.TopLeft(r.QImagen.rectTransform, (cardW - anchoImg) / 2f, yBloque + 28f * S + altoQ + sepImg, anchoImg, altoImg);
+            }
             y += altoT + 20f * S;
 
             // Reproductor
@@ -470,9 +483,28 @@ namespace ARDiabetes
                 y += 68f * S;
             }
 
+            // Actividad (juegos del Fisiológico): ocupa el lugar de las opciones
+            if (r.Actividad != null)
+            {
+                UIKit.Top(r.Actividad, 0, y, cardW, r.ActividadAlto);
+                y += r.ActividadAlto + 22f * S;
+            }
+
             // Opciones
-            bool parejas = q.EsRelacion;
+            bool parejas = q.EsRelacion, imagenes = q.EsImagen;
             float colW = (cardW - 13f * S) / 2f, optW = cardW - 55f * S;
+            // Tarjetas con imagen (juegos del Nutricional): todas del alto de la etiqueta más larga.
+            const float altoFoto = 105f;
+            float altoEtiqueta = 0f;
+            for (int i = 0; i < r.Orden.Length; i++)
+            {
+                var t = r.Opciones[i].Texto;
+                t.fontSize = (imagenes ? 15f : 17f) * S * UIKit.TextScale;
+                t.fontWeight = imagenes ? FontWeight.Bold : FontWeight.SemiBold;
+                t.alignment = imagenes ? TextAlignmentOptions.Center : TextAlignmentOptions.Left;
+                if (imagenes) altoEtiqueta = Mathf.Max(altoEtiqueta, UIKit.Alto(t, q.Options[r.Orden[i]], colW - 20f * S));
+            }
+            float hImagen = 14f * S + altoFoto * S + 8f * S + altoEtiqueta + 16f * S;
             for (int i = 0; i < 4; i++)
             {
                 var o = r.Opciones[i];
@@ -494,12 +526,29 @@ namespace ARDiabetes
                 o.PillTxt.text = bien ? "Correcta" : "Tu elección";
                 float pillW = (bien ? 92f : 113f) * S;
 
+                o.Imagen.gameObject.SetActive(imagenes);
+                o.Audio.GetComponent<Image>().color = imagenes ? UIKit.Hex("EAF5FF") : Color.white;
+                if (imagenes) o.AudioSombra.gameObject.SetActive(false);
                 o.Texto.gameObject.SetActive(!parejas);
                 o.ParA.gameObject.SetActive(parejas);
                 o.ParB.gameObject.SetActive(parejas);
                 o.ParLinea.gameObject.SetActive(parejas);
                 float h, x, boxW;
-                if (parejas)
+                if (imagenes)
+                {
+                    h = hImagen; boxW = colW;
+                    x = (i % 2 == 0 ? -1f : 1f) * (colW + 13f * S) / 2f;
+                    float yFila = y + (i / 2) * (h + 13f * S);
+                    UIKit.Top(R(o.Btn), x, yFila, boxW, h);
+                    o.Imagen.sprite = real < q.Imagenes.Length ? q.Imagenes[real] : null;
+                    UIKit.TopLeft(o.Imagen.rectTransform, 14f * S, 14f * S, colW - 28f * S, altoFoto * S);
+                    o.Texto.text = texto;
+                    UIKit.TopLeft(o.Texto.rectTransform, 10f * S, 14f * S + altoFoto * S + 8f * S, colW - 20f * S, altoEtiqueta + 4f);
+                    // La marca de Correcta / Tu elección va sobre el borde inferior de la imagen.
+                    UIKit.TopLeft(o.Pill.rectTransform, (colW - pillW) / 2f, 14f * S + altoFoto * S - 24f * S, pillW, 28f * S);
+                    UIKit.Top(R(o.Audio), x + colW / 2f - 9f * S - 19f * S, yFila + 9f * S, 38f * S, 38f * S);
+                }
+                else if (parejas)
                 {
                     var par = texto.Split('—');
                     o.ParA.text = par[0].Trim();
@@ -538,6 +587,7 @@ namespace ARDiabetes
                 UIKit.AjustarSombra(o.AudioSombra, R(o.Audio), -3);
             }
             if (parejas) y += 2 * 192f * S;
+            if (imagenes) y += 2 * (hImagen + 13f * S);
             y += 7f * S;
 
             // Retroalimentación
@@ -545,7 +595,7 @@ namespace ARDiabetes
             r.Feedback.gameObject.SetActive(hayFeedback);
             if (hayFeedback)
             {
-                bool bien = r.Orden[r.Elegida] == q.Correct;
+                bool bien = Acerto(r, q);
                 Color tinta = bien ? UIKit.Hex("225D43") : UIKit.Hex("704516");
                 r.FeedbackBorde.color = bien ? UIKit.Hex("9BD7B8") : UIKit.Hex("F5C48B");
                 r.FeedbackInterior.color = bien ? UIKit.Hex("E8F8F0") : UIKit.Hex("FFF4E6");
@@ -582,6 +632,7 @@ namespace ARDiabetes
             int total = books[quizBook].Quiz.Length;
             r.Pregunta.gameObject.SetActive(false);
             r.Resultado.gameObject.SetActive(true);
+            Sfx.Play(Sfx.Mision);
             r.ResultTexto.text = "Respondiste correctamente " + quizScore + " de " + total;
             int ganadas = Mathf.Max(0, AppState.Stars - quizEstrellasInicio);
             r.ResultEstrellas.text = "+" + ganadas + " estrellas";

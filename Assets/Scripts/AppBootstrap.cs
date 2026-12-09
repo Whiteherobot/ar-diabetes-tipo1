@@ -83,6 +83,13 @@ namespace ARDiabetes
         [Header("Música de fondo")]
         public AudioClip musicaFondo;
         AudioSource bgAudioSrc;
+        [Header("Efectos de sonido (8 dic)")]
+        public AudioClip sfxClick, sfxRobot, sfxMision, sfxEstrellas, sfxCorrecta, sfxIncorrecta;
+        [Header("Juegos del libro Nutricional (8 dic)")]
+        public Sprite[] juegosNutri;       // 20 imágenes de opción: pregunta*4 + opción, en el orden del PDF
+        public Sprite juegosNutriLonchera; // ilustración de la pregunta 5
+        [Header("Juegos del libro Fisiológico (8 dic)")]
+        public Sprite[] juegosFisio; // mismo orden que en ProjectSetup: arrastrar (3), parejas (6 + dorso), ordenar (3)
         [Header("Marcadores AR (QR) — 4 por libro, Fisiológico/Nutricional/Clínico")]
         public Texture2D[] markersFisio, markersNutri, markersClinico;
 
@@ -178,6 +185,8 @@ namespace ARDiabetes
             if (materialTransparente != null) ModelViewer.MaterialTransparente = materialTransparente;
             audioSrc = gameObject.AddComponent<AudioSource>();
             audioSrc.playOnAwake = false;
+            Sfx.Click = sfxClick; Sfx.Robot = sfxRobot; Sfx.Mision = sfxMision;
+            Sfx.Estrellas = sfxEstrellas; Sfx.Correcta = sfxCorrecta; Sfx.Incorrecta = sfxIncorrecta;
             // Cama musical de fondo, separada de audioSrc (narración) para que pausar/reanudar una
             // no afecte a la otra. Un solo AudioSource para toda la app (no por pantalla): arranca
             // una vez y sigue sonando en loop mientras se navega, igual que en cualquier app similar.

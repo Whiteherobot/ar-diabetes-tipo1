@@ -48,6 +48,7 @@ namespace ARDiabetes
             b.targetGraphic = im;
             b.transition = Selectable.Transition.None;
             im.gameObject.AddComponent<PressEffect>();
+            b.onClick.AddListener(Sfx.PlayClick);
             if (onClick != null) b.onClick.AddListener(onClick);
             return b;
         }
@@ -233,6 +234,7 @@ namespace ARDiabetes
             var btn = UIKit.Button(parent, "", UIKit.Card, UIKit.Navy, radio, () =>
             {
                 AppState.Character = indice;
+                Sfx.Play(Sfx.Robot);
                 for (int i = 0; i < marcos.Length; i++) marcos[i].SetActive(i == indice);
             });
             UIKit.Frac(R(btn), rc.xMin, rc.yMin, rc.xMax, rc.yMax);

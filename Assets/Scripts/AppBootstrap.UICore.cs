@@ -100,6 +100,7 @@ namespace ARDiabetes
         {
             if (rewardText == null || rewardBox == null) return;
             rewardText.text = msg;
+            Sfx.Play(Sfx.Estrellas);
             if (rewardCo != null) StopCoroutine(rewardCo);
             rewardCo = StartCoroutine(RewardPop());
         }
@@ -425,6 +426,7 @@ namespace ARDiabetes
             var img = go.GetComponent<Image>(); img.sprite = UIKit.Circle(); img.color = bg;
             var b = go.AddComponent<Button>(); b.targetGraphic = img; b.transition = Selectable.Transition.None;
             go.AddComponent<PressEffect>();
+            b.onClick.AddListener(Sfx.PlayClick);
             if (onClick != null) b.onClick.AddListener(onClick);
             var rt = (RectTransform)go.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(ax, ay); rt.pivot = new Vector2(0.5f, 0.5f);

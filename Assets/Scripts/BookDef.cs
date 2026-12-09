@@ -72,6 +72,10 @@ namespace ARDiabetes
 
     /// <summary>Una pregunta de "Juegos y Retos". El tipo se deduce del texto: "Relaciona" muestra
     /// parejas ("A — B"), y "______" es una frase por completar.</summary>
+    // Opciones: elegir una respuesta. Las otras tres llevan en Options/Imagenes los elementos en su
+    // orden correcto (Parejas: de a dos, 0-1, 2-3, 4-5) y se juegan en AppBootstrap.Actividades.
+    public enum TipoJuego { Opciones, Arrastrar, Parejas, Ordenar }
+
     public class GameItem
     {
         public string Q;
@@ -79,6 +83,12 @@ namespace ARDiabetes
         public int Correct;
         public string Mision, MisionTema; // opcional: «Misión 1» y «Monitoreo de glucosa» cuando el libro tiene varias misiones
         public int NumEnMision, TotalMision; // posición dentro de su misión (1..n) para el contador
+        public TipoJuego Tipo;       // Opciones (por defecto) o una de las actividades del Fisiológico (8 dic)
+        public string Coach, Solucion; // opcional: texto del entrenador y explicación cuando se falla
+        public Sprite ImagenDorso;   // Parejas: reverso de las tarjetas
+        public Sprite[] Imagenes;    // opcional: una imagen por opción (juegos del Nutricional); van en grilla de 2×2
+        public Sprite ImagenPregunta; // opcional: ilustración dentro de la tarjeta de la pregunta
+        public bool EsImagen => Imagenes != null && Imagenes.Length > 0;
         public bool EsRelacion => Q.Contains("Relaciona");
         public bool EsFrase => Q.Contains("______");
     }

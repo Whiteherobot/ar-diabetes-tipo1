@@ -334,6 +334,7 @@ namespace ARDiabetes
             var btn = bg.gameObject.AddComponent<Button>();
             btn.targetGraphic = bg;
             btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(Sfx.PlayClick);
             btn.onClick.AddListener(ToggleInfo);
 
             string text = (entry.Book >= 0 && entry.Topic >= 0 && GetInfoText != null)

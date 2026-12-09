@@ -22,6 +22,18 @@ namespace ARDiabetes
             return todas.ToArray();
         }
 
+        Sprite JuegoFisioUna(int i) => juegosFisio != null && i < juegosFisio.Length ? juegosFisio[i] : null;
+        Sprite[] JuegoFisio(int desde, int cuantos)
+        {
+            var v = new Sprite[cuantos];
+            for (int i = 0; i < cuantos; i++) v[i] = JuegoFisioUna(desde + i);
+            return v;
+        }
+
+        // Las 4 imágenes de opción de la pregunta q del juego Nutricional (null si no están asignadas).
+        Sprite[] JuegoNutri(int q) =>
+            juegosNutri != null && juegosNutri.Length >= q * 4 + 4 ? new[] { juegosNutri[q * 4], juegosNutri[q * 4 + 1], juegosNutri[q * 4 + 2], juegosNutri[q * 4 + 3] } : null;
+
         void BuildBooks()
         {
             AudioClip N(int i) => (narracion != null && i < narracion.Length) ? narracion[i] : null;
@@ -69,14 +81,23 @@ namespace ARDiabetes
                 TopicIcon = new[] { figTemas[0], figTemas[1], figTemas[2], figTemas[3] },
                 Markers = markersFisio, MarkersExtra = markersFisioExtra,
                 Narration = new[] { N(0), N(1), N(2), N(3) },
+                // Juegos del cliente (Recursos Preguntas.zip, 8 dic): tres actividades en vez de opciones.
+                // Options e Imagenes van en el orden correcto; la pantalla los mezcla.
                 Quiz = new[]
                 {
-                    new GameItem { Q = "Relaciona cada célula con lo que le corresponde:",
-                        Options = new[] { "Célula beta — insulina", "Célula alfa — glucosa", "Glóbulo rojo — insulina", "Neurona — glucógeno" }, Correct = 0 },
-                    new GameItem { Q = "Cuando la glucosa entra a la célula, se transforma en ______ que es la energía que la célula realmente puede usar para hacer su trabajo.",
-                        Options = new[] { "ATP", "glucógeno", "insulina", "agua" }, Correct = 0 },
-                    new GameItem { Q = "¿Qué le permite a la insulina ayudar a que la glucosa entre a la célula?",
-                        Options = new[] { "Un receptor en la célula", "El agua", "Los glóbulos rojos", "El calcio de los huesos" }, Correct = 0 }
+                    new GameItem { Tipo = TipoJuego.Arrastrar, Q = "¿Cómo llega la glucosa de los alimentos a la sangre?",
+                        Coach = "Arrastra las imágenes para completar el recorrido.",
+                        Options = new[] { "Alimentos", "Intestino delgado", "Sangre" }, Imagenes = JuegoFisio(0, 3),
+                        Solucion = "El recorrido correcto es: alimentos, intestino delgado y sangre." },
+                    new GameItem { Tipo = TipoJuego.Parejas, Q = "Voltea las tarjetas y une cada célula con la hormona que produce.",
+                        Coach = "Encuentra la hormona que produce cada célula.",
+                        Options = new[] { "Célula alfa", "Glucagón", "Célula beta", "Insulina", "Célula delta", "Somatostatina" },
+                        Imagenes = JuegoFisio(3, 6), ImagenDorso = JuegoFisioUna(9) },
+                    new GameItem { Tipo = TipoJuego.Ordenar, Q = "¿Cómo obtienen energía las células a partir de la glucosa?",
+                        Coach = "Mueve las tarjetas y ordena lo que sucede, de arriba hacia abajo.",
+                        Options = new[] { "La glucosa entra en la célula", "La glucosa empieza a descomponerse fuera de las mitocondrias", "Las mitocondrias producen la mayor parte del ATP" },
+                        Imagenes = JuegoFisio(10, 3),
+                        Solucion = "El orden correcto es: la glucosa entra en la célula, empieza a descomponerse fuera de las mitocondrias y las mitocondrias producen la mayor parte del ATP." }
                 },
             };
             books[1] = new BookDef
@@ -109,14 +130,21 @@ namespace ARDiabetes
                 TopicIcon = new[] { figTemas[4], figTemas[5], figTemas[6], figTemas[7] },
                 Markers = markersNutri, MarkersExtra = markersNutriExtra,
                 Narration = new[] { N(4), N(5), N(6), N(7) },
+                // Juegos del cliente (juegos.pdf, 8 dic): 5 preguntas con una imagen por opción, en el
+                // orden del diseño (A-D); estas no se mezclan para que las letras coincidan.
                 Quiz = new[]
                 {
                     new GameItem { Q = "¿Qué combinación forma un plato saludable?",
-                        Options = new[] { "Verduras, proteína y carbohidratos", "Solo dulces", "Solo carne", "Bebidas azucaradas" }, Correct = 0 },
-                    new GameItem { Q = "¿Qué nutriente se convierte principalmente en glucosa?",
-                        Options = new[] { "Carbohidratos", "Agua", "Vitaminas", "Minerales" }, Correct = 0 },
-                    new GameItem { Q = "¿Cuál es una buena opción para una colación?",
-                        Options = new[] { "Fruta con yogur natural", "Refresco", "Caramelos", "Papas fritas" }, Correct = 0 }
+                        Options = new[] { "Bebidas azucaradas", "Verduras, proteína y carbohidratos", "Solo dulces", "Solo carne" }, Correct = 1, Imagenes = JuegoNutri(0) },
+                    new GameItem { Q = "Tu plato tiene arroz y brócoli. ¿Qué le agregarías para incluir un alimento rico en proteínas?",
+                        Options = new[] { "A. Papa", "B. Pollo", "C. Pan", "D. Zanahoria" }, Correct = 1, Imagenes = JuegoNutri(1) },
+                    new GameItem { Q = "Tienes pan, leche y pollo. ¿Cuáles de esos alimentos aportan carbohidratos?",
+                        Options = new[] { "A. Pan y pollo", "B. Leche y pollo", "C. Pan y leche", "D. Solo el pan" }, Correct = 2, Imagenes = JuegoNutri(2) },
+                    new GameItem { Q = "Si sirves dos porciones iguales de arroz en vez de una, ¿qué pasa con la cantidad de carbohidratos?",
+                        Options = new[] { "A. Se duplica", "B. Se queda igual", "C. Se reduce a la mitad", "D. Se triplica" }, Correct = 0, Imagenes = JuegoNutri(3) },
+                    new GameItem { Q = "Ya tienes un sánduche de pollo en tu lonchera. Si quieres agregar una fruta entera y una bebida sin azúcar, ¿qué elegirías?",
+                        Options = new[] { "A. Manzana y agua", "B. Manzana y gaseosa azucarada", "C. Galletas y agua", "D. Banano y té helado azucarado" }, Correct = 0,
+                        Imagenes = JuegoNutri(4), ImagenPregunta = juegosNutriLonchera }
                 },
             };
             books[2] = new BookDef

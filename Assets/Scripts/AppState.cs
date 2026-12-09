@@ -178,7 +178,10 @@ namespace ARDiabetes
         public static List<string> MarkQuizCorrect(int book, int question)
         {
             var msgs = new List<string>();
-            if (!SetBitIfNew(KeyQuizMask, book, question)) return msgs;
+            int quizMask = PlayerPrefs.GetInt(KeyQuizMask, 0);
+            int quizFlag = 1 << QuizBit(book, question);
+            if ((quizMask & quizFlag) != 0) return msgs;
+            PlayerPrefs.SetInt(KeyQuizMask, quizMask | quizFlag);
             msgs.Add("+5 estrellas · respuesta correcta");
             string lvl = AwardStars(5);
             string bonus = CheckQuizBonus(book);
@@ -190,12 +193,16 @@ namespace ARDiabetes
         /// <summary>Preguntas del quiz de cada libro (las fija AppBootstrap.BuildBooks). El Clínico tiene
         /// 3 misiones de 3 preguntas: como es el último libro, sus bits siguen desde el 8 sin pisar a los otros.</summary>
         public static int[] QuizTotal = { 3, 3, 3 };
-        static int QuizLen(int book) => book >= 0 && book < QuizTotal.Length ? Mathf.Min(QuizTotal[book], book < 2 ? 4 : 22) : 3;
+        static int QuizLen(int book) => book >= 0 && book < QuizTotal.Length ? Mathf.Min(QuizTotal[book], book == 0 ? 4 : book == 1 ? 5 : 22) : 3;
+
+        /// <summary>Bit de cada pregunta: libro*4 + pregunta. El Nutricional tiene 5 (8 dic) y su 5.ª
+        /// pisaría el bit 8 del Clínico, así que va al bit 30, libre porque el Clínico llega hasta el 29.</summary>
+        static int QuizBit(int book, int question) => book == 1 && question == 4 ? 30 : book * 4 + question;
 
         static string CheckQuizBonus(int book)
         {
             int mask = PlayerPrefs.GetInt(KeyQuizMask, 0);
-            for (int i = 0; i < QuizLen(book); i++) if ((mask & (1 << (book * 4 + i))) == 0) return null;
+            for (int i = 0; i < QuizLen(book); i++) if ((mask & (1 << QuizBit(book, i))) == 0) return null;
             int bonusMask = PlayerPrefs.GetInt(KeyBonusMask, 0);
             int bit = 4 + book;
             if ((bonusMask & (1 << bit)) != 0) return null;
@@ -210,7 +217,7 @@ namespace ARDiabetes
         {
             int mask = PlayerPrefs.GetInt(KeyQuizMask, 0);
             int n = 0;
-            for (int i = 0; i < QuizLen(book); i++) if ((mask & (1 << (book * 4 + i))) != 0) n++;
+            for (int i = 0; i < QuizLen(book); i++) if ((mask & (1 << QuizBit(book, i))) != 0) n++;
             return n;
         }
 

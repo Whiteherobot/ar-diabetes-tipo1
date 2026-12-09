@@ -198,6 +198,7 @@ namespace ARDiabetes
             b.targetGraphic = box;
             b.transition = Selectable.Transition.None;
             if (press) box.gameObject.AddComponent<PressEffect>();
+            b.onClick.AddListener(Sfx.PlayClick); // antes que la acción: si esta trae su propio sonido, lo reemplaza
             if (onClick != null) b.onClick.AddListener(onClick);
             if (!string.IsNullOrEmpty(label))
             {

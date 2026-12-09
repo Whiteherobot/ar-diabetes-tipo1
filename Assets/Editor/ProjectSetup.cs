@@ -200,8 +200,39 @@ public static class ProjectSetup
             if (boot.fisioNarracion[i] == null) Debug.LogWarning($"[ProjectSetup] fisio_{n}.wav no encontrado");
         }
 
-        boot.musicaFondo = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Musica/musica_fondo.wav");
-        if (boot.musicaFondo == null) Debug.LogWarning("[ProjectSetup] musica_fondo.wav no encontrado");
+        boot.musicaFondo = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Musica/musica_fondo.mp3");
+        if (boot.musicaFondo == null) Debug.LogWarning("[ProjectSetup] musica_fondo.mp3 no encontrado");
+
+        // Efectos de sonido del cliente (8 dic).
+        AudioClip Efecto(string n)
+        {
+            var c = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/Efectos/sfx_{n}.wav");
+            if (c == null) Debug.LogWarning($"[ProjectSetup] sfx_{n}.wav no encontrado");
+            return c;
+        }
+        boot.sfxClick = Efecto("click"); boot.sfxRobot = Efecto("robot"); boot.sfxMision = Efecto("mision");
+        boot.sfxEstrellas = Efecto("estrellas"); boot.sfxCorrecta = Efecto("correcta"); boot.sfxIncorrecta = Efecto("incorrecta");
+
+        // Juegos del libro Nutricional (8 dic): p{pregunta}_op{opción}.png y la lonchera de la 5.ª.
+        const string Jn = "Assets/Imagenes/Diseño/Recursos/JuegosNutri/";
+        boot.juegosNutri = new Sprite[20];
+        for (int i = 0; i < 20; i++)
+        {
+            boot.juegosNutri[i] = L($"{Jn}p{i / 4 + 1}_op{i % 4 + 1}.png");
+            if (boot.juegosNutri[i] == null) Debug.LogWarning($"[ProjectSetup] Falta p{i / 4 + 1}_op{i % 4 + 1}.png");
+        }
+        boot.juegosNutriLonchera = L(Jn + "lonchera.png");
+
+        // Juegos del libro Fisiológico (8 dic), en el orden que usa BuildBooks.
+        string[] juegosFisio = { "arr_alimentos", "arr_intestino", "arr_sangre",
+            "mem_alfa", "mem_glucagon", "mem_beta", "mem_insulina", "mem_delta", "mem_somatostatina", "mem_dorso",
+            "ord_entra", "ord_divide", "ord_atp" };
+        boot.juegosFisio = new Sprite[juegosFisio.Length];
+        for (int i = 0; i < juegosFisio.Length; i++)
+        {
+            boot.juegosFisio[i] = L("Assets/Imagenes/Diseño/Recursos/JuegosFisio/" + juegosFisio[i] + ".png");
+            if (boot.juegosFisio[i] == null) Debug.LogWarning("[ProjectSetup] Falta " + juegosFisio[i] + ".png");
+        }
 
         // Fuente Nunito (se crea con ARDiabetes/Crear fuente Nunito)
         boot.font = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(FuenteNunito.RutaRegular);
@@ -256,11 +287,13 @@ public static class ProjectSetup
     public static void BuildAndroid()
     {
         EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
-        System.IO.Directory.CreateDirectory("/tmp/ardiabetes_apk");
+        // Carpeta temporal del sistema: /tmp en Linux, %TEMP% en Windows.
+        var carpeta = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ardiabetes_apk");
+        System.IO.Directory.CreateDirectory(carpeta);
         var opts = new BuildPlayerOptions
         {
             scenes = EditorBuildSettingsScenePaths(),
-            locationPathName = "/tmp/ardiabetes_apk/ARDiabetes.apk",
+            locationPathName = System.IO.Path.Combine(carpeta, "ARDiabetes.apk"),
             target = BuildTarget.Android,
             options = BuildOptions.None
         };
