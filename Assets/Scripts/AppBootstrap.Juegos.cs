@@ -375,6 +375,9 @@ namespace ARDiabetes
         {
             if (bookQuiz == null || quizBook < 0 || quizBook >= bookQuiz.Length || bookQuiz[quizBook] == null) return;
             quizQ = 0; quizScore = 0;
+            // ARCAP_QUIZ_Q=n: las capturas en batch abren el quiz en la pregunta n (0 = primera).
+            if (int.TryParse(System.Environment.GetEnvironmentVariable("ARCAP_QUIZ_Q"), out int qCap))
+                quizQ = Mathf.Clamp(qCap, 0, books[quizBook].Quiz.Length - 1);
             quizEstrellasInicio = AppState.Stars;
             var refs = bookQuiz[quizBook].GetComponent<QuizRefs>();
             if (refs == null) return;
@@ -538,6 +541,7 @@ namespace ARDiabetes
                 {
                     h = hImagen; boxW = colW;
                     x = (i % 2 == 0 ? -1f : 1f) * (colW + 13f * S) / 2f;
+                    if (r.Orden.Length == 3 && i == 2) x = 0f; // con 3 opciones la última va centrada
                     float yFila = y + (i / 2) * (h + 13f * S);
                     UIKit.Top(R(o.Btn), x, yFila, boxW, h);
                     o.Imagen.sprite = real < q.Imagenes.Length ? q.Imagenes[real] : null;

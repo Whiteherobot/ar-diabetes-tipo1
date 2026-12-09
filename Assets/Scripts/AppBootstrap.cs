@@ -86,6 +86,7 @@ namespace ARDiabetes
         [Header("Efectos de sonido (8 dic)")]
         public AudioClip sfxClick, sfxRobot, sfxMision, sfxEstrellas, sfxCorrecta, sfxIncorrecta;
         [Header("Juegos del libro Nutricional (8 dic)")]
+        public Sprite[] juegosClin;        // minijuegos del Clínico (9 dic): ver JuegoClin en BookContent
         public Sprite[] juegosNutri;       // 20 imágenes de opción: pregunta*4 + opción, en el orden del PDF
         public Sprite juegosNutriLonchera; // ilustración de la pregunta 5
         [Header("Juegos del libro Fisiológico (8 dic)")]

@@ -31,6 +31,16 @@ namespace ARDiabetes
         }
 
         // Las 4 imágenes de opción de la pregunta q del juego Nutricional (null si no están asignadas).
+        // Minijuegos del Clínico (9 dic): 0 llave, 1 célula, 2 corazón, 3 pulmón, 4 páncreas,
+        // 5 calendario, 6 cara triste, 7 glucómetro.
+        Sprite JuegoClin(int i) => juegosClin != null && i < juegosClin.Length ? juegosClin[i] : null;
+        Sprite[] JuegosClin(params int[] ids)
+        {
+            var r = new Sprite[ids.Length];
+            for (int k = 0; k < ids.Length; k++) { r[k] = JuegoClin(ids[k]); if (r[k] == null) return null; }
+            return r;
+        }
+
         Sprite[] JuegoNutri(int q) =>
             juegosNutri != null && juegosNutri.Length >= q * 4 + 4 ? new[] { juegosNutri[q * 4], juegosNutri[q * 4 + 1], juegosNutri[q * 4 + 2], juegosNutri[q * 4 + 3] } : null;
 
@@ -202,16 +212,17 @@ namespace ARDiabetes
                     ("Misión 2", "Comprender su función", new[]
                     {
                         new GameItem { Q = "¿A qué se parece la insulina en nuestro libro?",
-                            Options = new[] { "Una llave que ayuda a abrir la puerta de las células.", "Un reloj que mide el tiempo.", "Un termómetro que mide la temperatura." }, Correct = 0 },
+                            Options = new[] { "Una llave que ayuda a abrir la puerta de las células.", "Un reloj que mide el tiempo.", "Un termómetro que mide la temperatura." }, Correct = 0, ImagenPregunta = JuegoClin(0) },
                         new GameItem { Q = "¿Qué ayuda a hacer la insulina en nuestro cuerpo?",
-                            Options = new[] { "Cambiar el color de la sangre.", "Ayudar a que la glucosa entre en muchas células.", "Medir la cantidad de glucosa." }, Correct = 1 },
+                            Options = new[] { "Cambiar el color de la sangre.", "Ayudar a que la glucosa entre en muchas células.", "Medir la cantidad de glucosa." }, Correct = 1, ImagenPregunta = JuegoClin(1) },
                         new GameItem { Q = "¿Qué órgano produce la insulina?",
-                            Options = new[] { "El corazón.", "Los pulmones.", "El páncreas." }, Correct = 2 },
+                            Options = new[] { "El corazón.", "Los pulmones.", "El páncreas." }, Correct = 2, Imagenes = JuegosClin(2, 3, 4) },
                     }),
                     ("Misión 3", "Practicar hábitos saludables", new[]
                     {
                         new GameItem { Q = "¿Cuál de estas acciones forma parte de mi autocuidado diario?",
-                            Options = new[] { "Olvidarme de mi tratamiento.", "Revisar mi glucosa según mi plan de cuidado.", "No descansar durante el día." }, Correct = 1 },
+                            Options = new[] { "Olvidarme de mi tratamiento.", "Revisar mi glucosa según mi plan de cuidado.", "No descansar durante el día." }, Correct = 1,
+                            ImagenPregunta = JuegoClin(5), Imagenes = JuegosClin(6, 7, 6) },
                         new GameItem { Q = "¿Qué debo hacer si me siento mal o noto señales de alerta?",
                             Options = new[] { "Ignorar lo que siento.", "Esperar sin decirle a nadie.", "Avisar a un adulto de confianza y seguir mi plan de cuidado." }, Correct = 2 },
                         new GameItem { Q = "¿Qué hábitos me ayudan a cuidar mi salud?",

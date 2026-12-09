@@ -223,6 +223,15 @@ public static class ProjectSetup
         }
         boot.juegosNutriLonchera = L(Jn + "lonchera.png");
 
+        // Minijuegos del libro Clínico (9 dic), en el orden de JuegoClin (BookContent).
+        string[] juegosClin = { "llave", "celula", "corazon", "pulmon", "pancreas", "calendario", "cara_triste", "glucometro" };
+        boot.juegosClin = new Sprite[juegosClin.Length];
+        for (int i = 0; i < juegosClin.Length; i++)
+        {
+            boot.juegosClin[i] = L("Assets/Imagenes/Diseño/Recursos/JuegosClin/" + juegosClin[i] + ".png");
+            if (boot.juegosClin[i] == null) Debug.LogWarning("[ProjectSetup] Falta " + juegosClin[i] + ".png");
+        }
+
         // Juegos del libro Fisiológico (8 dic), en el orden que usa BuildBooks.
         string[] juegosFisio = { "arr_alimentos", "arr_intestino", "arr_sangre",
             "mem_alfa", "mem_glucagon", "mem_beta", "mem_insulina", "mem_delta", "mem_somatostatina", "mem_dorso",
